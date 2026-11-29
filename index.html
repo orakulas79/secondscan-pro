@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SecondScan Pro</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --surface-2: #22262f;
+      --border: #2e3440;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-bg: rgba(16, 185, 129, 0.12);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.12);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .model-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+
+    .dot.ok {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .threshold-pill {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--warn);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Main container */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preview-box {
+      width: 100%;
+      min-height: 210px;
+      max-height: 330px;
+      background: #13161c;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      max-height: 330px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #1f1300;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* Item Results */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 12px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .item-num {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 15px;
+      flex: 1;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge.high {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .price-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .price-box {
+      background: #13161c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .price-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .price-label.ebay { color: #60a5fa; }
+    .price-label.olx { color: #34d399; }
+
+    .price-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .check-note {
+      background: var(--warn-bg);
+      border-left: 3px solid var(--warn);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .suspect-card {
+      background: #161920;
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    /* Inputs & Forms */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: #13161c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Platform toggle */
+    .platform-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #13161c;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .platform-btn {
+      padding: 10px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .platform-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Multi-photo strip */
+    .photo-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-size: 12px;
+      padding: 0;
+    }
+
+    /* Tap-to-copy fields */
+    .copy-field {
+      background: #13161c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .copy-field:active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .copy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .copy-content {
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    /* Saved list */
+    .saved-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .saved-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #13161c;
+      flex-shrink: 0;
+    }
+
+    .saved-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .saved-title {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(24, 27, 33, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: transparent;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-item svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Loader & Toast */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(5, 46, 22, 0.3);
+      border-top-color: #052e16;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .error-box {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Modal for viewing saved scan */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 90;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">SecondScan <span>Pro</span></div>
+        <div class="model-status">
+          <span class="dot" id="statusDot"></span>
+          <span id="activeModelLabel">Немає API ключа</span>
+        </div>
+      </div>
+    </div>
+    <button class="threshold-pill" id="headerThresholdBtn" onclick="switchTab('settings')">Від $100</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: SCANNER -->
+    <section id="tab-scanner" class="tab-view active">
+      <div class="card">
+        <div class="preview-box" id="scanPreviewBox">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-bottom:8px;opacity:0.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <div>Зробіть фото вітрини, полиці або групи речей</div>
+        </div>
+
+        <input type="file" accept="image/*" capture="environment" id="scanCameraInput" class="hidden-input" />
+        <input type="file" accept="image/*" id="scanGalleryInput" class="hidden-input" />
+
+        <div class="btn-grid">
+          <button class="btn-secondary" onclick="document.getElementById('scanCameraInput').click()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Зробити фото
+          </button>
+          <button class="btn-secondary" onclick="document.getElementById('scanGalleryInput').click()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            З галереї
+          </button>
+        </div>
+
+        <button class="btn-primary" id="analyzeBtn" onclick="analyzeShelf()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Оцінити вітрину
+        </button>
+
+        <div class="error-box" id="scanError"></div>
+        <div id="scanDiagLog" style="font-size:11px; color:var(--text-muted); margin-top:8px; display:none; line-height:1.4;"></div>
+      </div>
+
+      <div id="scanResultsArea" style="display:none;">
+        <div class="results-header">
+          <strong id="resultsTitle" style="font-size:15px;">Знайдено (0)</strong>
+          <button class="btn-warn btn-sm" id="saveScanBtn" onclick="saveCurrentScan()">Зберегти скан у пам'ять</button>
+        </div>
+        <div id="scanItemsList"></div>
+        <div id="scanSuspectsSection" style="display:none; margin-top:16px;">
+          <div style="font-size:13px; font-weight:700; color:var(--warn); margin-bottom:8px;">
+            Варто глянути ближче (нечіткі бірки / логотипи):
+          </div>
+          <div id="scanSuspectsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LISTING GENERATOR -->
+    <section id="tab-listing" class="tab-view">
+      <div class="card">
+        <div class="card-title">Генератор оголошення після покупки</div>
+
+        <label>Майданчик та мова генерації</label>
+        <div class="platform-switch">
+          <button class="platform-btn active" id="platOlxBtn" onclick="setPlatform('olx')">OLX (Українська • грн)</button>
+          <button class="platform-btn" id="platEbayBtn" onclick="setPlatform('ebay')">eBay (English • USD)</button>
+        </div>
+
+        <label>Детальні фото речі, бірок, серійників (до 5 шт.)</label>
+        <div class="photo-strip" id="listingPhotoStrip"></div>
+
+        <input type="file" accept="image/*" capture="environment" id="listCameraInput" class="hidden-input" />
+        <input type="file" accept="image/*" multiple id="listGalleryInput" class="hidden-input" />
+
+        <div class="btn-grid">
+          <button class="btn-secondary" onclick="document.getElementById('listCameraInput').click()">+ Камера</button>
+          <button class="btn-secondary" onclick="document.getElementById('listGalleryInput').click()">+ Галерея</button>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="listingNotes">Нотатки (стан, дефекти, розмір, комплектація — необов'язково)</label>
+          <input type="text" id="listingNotes" placeholder="Напр.: розмір 42, без коробки, легкі потертості на носку" />
+        </div>
+
+        <button class="btn-primary" id="genListingBtn" onclick="generateListing()">
+          Створити опис для продажу
+        </button>
+
+        <div class="error-box" id="listingError"></div>
+      </div>
+
+      <div id="listingResultArea" style="display:none;">
+        <div class="results-header">
+          <strong style="font-size:14px; color:var(--text-muted);">Натисніть на поле, щоб скопіювати</strong>
+          <button class="btn-warn btn-sm" onclick="saveCurrentListing()">Зберегти</button>
+        </div>
+
+        <div class="copy-field" onclick="copyTextField('outTitle', 'Заголовок скопійовано')">
+          <div class="copy-header"><span>Заголовок</span><span>Копіювати</span></div>
+          <div class="copy-content" id="outTitle"></div>
+        </div>
+
+        <div class="copy-field" onclick="copyTextField('outPrice', 'Ціну скопійовано')">
+          <div class="copy-header"><span>Рекомендована ціна</span><span>Копіювати</span></div>
+          <div class="copy-content" id="outPrice" style="font-weight:800; font-size:17px;"></div>
+        </div>
+
+        <div class="copy-field" onclick="copyTextField('outDesc', 'Опис скопійовано')">
+          <div class="copy-header"><span>Опис товару</span><span>Копіювати</span></div>
+          <div class="copy-content" id="outDesc"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED -->
+    <section id="tab-saved" class="tab-view">
+      <div class="results-header" style="margin-top:0;">
+        <strong style="font-size:16px;">Збережені в пам'яті телефону</strong>
+        <button class="btn-danger" onclick="clearAllSaved()">Очистити все</button>
+      </div>
+      <div id="savedListContainer"></div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-view">
+      <div class="card">
+        <div class="card-title">Підключення Google Gemini AI</div>
+        <label for="apiKeyInput">API Ключ (Google AI Studio)</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+        <div style="font-size:12px; color:var(--text-muted); margin:6px 0 12px;">
+          Ключ зберігається лише локально у вашому телефоні. Програма автоматично знайде доступні моделі з підтримкою зору та налаштує швидкий режим без затримок.
+        </div>
+        <button class="btn-primary" id="verifyKeyBtn" onclick="verifyAndSaveKey()">
+          Зберегти ключ та підібрати модель
+        </button>
+        <div id="modelsInfoBox" style="margin-top:12px; font-size:13px; color:var(--text-muted);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Поріг ціни для сканера вітрин</div>
+        <label for="thresholdInput">Мінімальна ринкова ціна товару на eBay ($ USD)</label>
+        <input type="number" id="thresholdInput" min="1" step="1" value="100" onchange="saveThreshold()" />
+        <div class="presets">
+          <button class="preset-btn" onclick="setThresholdPreset(10)">Від $10</button>
+          <button class="preset-btn" onclick="setThresholdPreset(30)">Від $30</button>
+          <button class="preset-btn" onclick="setThresholdPreset(50)">Від $50</button>
+          <button class="preset-btn" onclick="setThresholdPreset(100)">Від $100</button>
+          <button class="preset-btn" onclick="setThresholdPreset(200)">Від $200</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="scanner" onclick="switchTab('scanner')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      <span>Сканер</span>
+    </button>
+    <button class="nav-item" data-tab="listing" onclick="switchTab('listing')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <span>Оголошення</span>
+    </button>
+    <button class="nav-item" data-tab="saved" onclick="switchTab('saved')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>Збережені</span>
+    </button>
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Налаштування</span>
+    </button>
+  </nav>
+
+  <!-- Modal for saved details -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="modalTitle" style="font-size:16px;">Деталі запису</strong>
+        <button class="btn-secondary btn-sm" onclick="closeModal()">Закрити</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- STATE & STORAGE ---
+    const LS_KEY = 'secondscan_api_key';
+    const LS_MODELS = 'secondscan_models_list';
+    const LS_THRESHOLD = 'secondscan_threshold_usd';
+
+    let state = {
+      apiKey: localStorage.getItem(LS_KEY) || '',
+      models: JSON.parse(localStorage.getItem(LS_MODELS) || '[]'),
+      threshold: Number(localStorage.getItem(LS_THRESHOLD) || 100),
+      scanImageHigh: null,
+      scanImageThumb: null,
+      lastScanResult: null,
+      platform: 'olx',
+      listingPhotos: [],
+      lastListingResult: null
+    };
+
+    // --- HYBRID STORAGE (IndexedDB + localStorage fallback for content:// URIs) ---
+    const DB_NAME = 'SecondScanDB';
+    const DB_STORE = 'records';
+    const LS_RECORDS = 'secondscan_saved_records_v1';
+    let memRecords = [];
+
+    function lsGetRecords() {
+      try {
+        const raw = localStorage.getItem(LS_RECORDS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            memRecords = parsed;
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return [...memRecords];
+    }
+
+    function lsSaveRecords(list) {
+      memRecords = list;
+      try {
+        localStorage.setItem(LS_RECORDS, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        // If quota exceeded, trim oldest items and retry once
+        try {
+          const trimmed = list.slice(0, 15);
+          localStorage.setItem(LS_RECORDS, JSON.stringify(trimmed));
+          memRecords = trimmed;
+          return true;
+        } catch (e2) {
+          return false;
+        }
+      }
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(record) {
+      // Always save to localStorage/memory first (works reliably on Android content://)
+      const current = lsGetRecords().filter(r => r.id !== record.id);
+      current.unshift(record);
+      lsSaveRecords(current);
+
+      // Also mirror to IndexedDB if available
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function dbGetAll() {
+      let idbList = [];
+      try {
+        const db = await openDB();
+        idbList = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {}
+
+      const lsList = lsGetRecords();
+      const map = new Map();
+      [...idbList, ...lsList].forEach(item => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    async function dbDelete(id) {
+      const current = lsGetRecords().filter(r => r.id !== id);
+      lsSaveRecords(current);
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function dbClear() {
+      lsSaveRecords([]);
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    // --- UI HELPERS ---
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add('active');
+      if (tabName === 'saved') renderSavedList();
+    }
+
+    function updateHeaderStatus() {
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('activeModelLabel');
+      const pill = document.getElementById('headerThresholdBtn');
+      pill.textContent = `Від $${state.threshold}`;
+
+      if (state.apiKey && state.models.length > 0) {
+        dot.classList.add('ok');
+        label.textContent = state.models[0].replace('models/', '');
+      } else if (state.apiKey) {
+        dot.classList.remove('ok');
+        label.textContent = 'Натисніть підбір моделі';
+      } else {
+        dot.classList.remove('ok');
+        label.textContent = 'Немає API ключа';
+      }
+    }
+
+    // --- IMAGE COMPRESSION ---
+    function processImageFile(file, maxDim = 1280, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const highDataUrl = canvas.toDataURL('image/jpeg', quality);
+
+            const tMax = 360;
+            let tw = img.width, th = img.height;
+            if (tw > tMax || th > tMax) {
+              if (tw > th) { th = Math.round(th * tMax / tw); tw = tMax; }
+              else { tw = Math.round(tw * tMax / th); th = tMax; }
+            }
+            const tCanvas = document.createElement('canvas');
+            tCanvas.width = tw;
+            tCanvas.height = th;
+            tCanvas.getContext('2d').drawImage(img, 0, 0, tw, th);
+            const thumbDataUrl = tCanvas.toDataURL('image/jpeg', 0.62);
+
+            resolve({
+              high: highDataUrl.split(',')[1],
+              thumb: thumbDataUrl
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- MODEL DISCOVERY & FALLBACK ---
+    function rankModels(rawModels) {
+      const valid = rawModels
+        .filter(m => {
+          const n = m.name.toLowerCase();
+          return (
+            m.supportedGenerationMethods &&
+            m.supportedGenerationMethods.includes('generateContent') &&
+            n.includes('gemini') &&
+            !n.includes('embedding') &&
+            !n.includes('aqa') &&
+            !n.includes('imagen') &&
+            !n.includes('veo') &&
+            !n.includes('robotics') &&
+            !n.includes('computer-use') &&
+            !n.includes('deep-research') &&
+            !n.includes('tts') &&
+            !n.includes('live') &&
+            !n.includes('transcribe') &&
+            !n.includes('image') &&
+            !n.includes('omni')
+          );
+        })
+        .map(m => m.name);
+
+      const score = (name) => {
+        const n = name.toLowerCase();
+        // Primary: gemini-3.5-flash (proven working on free tier without 429 skips)
+        if (n.includes('3.5-flash') && !n.includes('lite')) return 140;
+        if (n.includes('3.6-flash') && !n.includes('lite')) return 130;
+        if (n.includes('3.8-flash') && !n.includes('lite')) return 125;
+        if (n.includes('3-flash') && !n.includes('lite')) return 120;
+        if (n.includes('3.5-flash-lite')) return 115;
+        if (n.includes('3.1-flash-lite')) return 110;
+        // Gemini 2.5 Flash backup
+        if (n.includes('2.5-flash') && !n.includes('lite')) return 105;
+        if (n === 'models/gemini-flash-latest') return 100;
+        if (n.includes('2.5-flash-lite')) return 95;
+        if (n.includes('2.0-flash') && !n.includes('lite')) return 90;
+        // Gemini 4 series as late fallback (often 429 on free tier)
+        if (n.includes('gemini-4-hydrogen')) return 60;
+        if (n.includes('gemini-4-argon')) return 55;
+        if (n.includes('gemini-4-neon')) return 50;
+        if (n.includes('gemini-4-carbon')) return 45;
+        return 30;
+      };
+
+      return [...new Set(valid)].sort((a, b) => score(b) - score(a));
+    }
+
+    async function verifyAndSaveKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (!key) {
+        showToast('Вставте API ключ');
+        return;
+      }
+
+      const btn = document.getElementById('verifyKeyBtn');
+      const infoBox = document.getElementById('modelsInfoBox');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Перевірка та пошук моделей...';
+      infoBox.textContent = '';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error?.message || 'Невірний API ключ');
+        }
+
+        const ranked = rankModels(data.models || []);
+        if (ranked.length === 0) {
+          throw new Error('Не знайдено доступних моделей Gemini');
+        }
+
+        state.apiKey = key;
+        state.models = ranked;
+        localStorage.setItem(LS_KEY, key);
+        localStorage.setItem(LS_MODELS, JSON.stringify(ranked));
+
+        updateHeaderStatus();
+        infoBox.innerHTML = `<span style="color:var(--accent);font-weight:700;">Готово!</span> Основна модель: <b>${ranked[0].replace('models/', '')}</b>.<br>Резерв: ${ranked.slice(1, 5).map(m => m.replace('models/', '')).join(' → ')}`;
+        showToast('Ключ збережено, модель підібрано');
+      } catch (err) {
+        infoBox.innerHTML = `<span style="color:var(--danger);">${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Зберегти ключ та підібрати модель';
+      }
+    }
+
+    function saveThreshold() {
+      const val = Math.max(1, Number(document.getElementById('thresholdInput').value) || 100);
+      state.threshold = val;
+      localStorage.setItem(LS_THRESHOLD, String(val));
+      updateHeaderStatus();
+    }
+
+    function setThresholdPreset(val) {
+      document.getElementById('thresholdInput').value = val;
+      saveThreshold();
+      showToast(`Поріг встановлено: від $${val}`);
+    }
+
+    // --- FETCH WITH STRICT TIMEOUT ---
+    async function fetchWithTimeout(url, options, timeoutMs = 35000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        return response;
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    function extractJsonFromText(rawText) {
+      let cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(cleaned);
+    }
+
+    // --- GEMINI API CALL (DIRECT FAST MODE, NO SEARCH QUOTA BURN) ---
+    async function callGeminiWithFallback(parts, systemInstruction, onProgress) {
+      if (!state.apiKey) {
+        switchTab('settings');
+        throw new Error('Спочатку вставте API ключ у Налаштуваннях');
+      }
+
+      if (!state.models || state.models.length === 0) {
+        const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(state.apiKey)}`, {}, 12000);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Помилка доступу до API');
+        state.models = rankModels(data.models || []);
+        localStorage.setItem(LS_MODELS, JSON.stringify(state.models));
+      }
+
+      const diagEl = document.getElementById('scanDiagLog');
+      const skipReasons = [];
+      if (diagEl) {
+        diagEl.style.display = 'none';
+        diagEl.textContent = '';
+      }
+
+      let lastErr = null;
+      for (let i = 0; i < state.models.length; i++) {
+        const modelName = state.models[i];
+        const shortName = modelName.replace('models/', '');
+        if (onProgress) onProgress(shortName);
+
+        const is25 = shortName.includes('2.5');
+        const is3 = shortName.includes('gemini-3');
+
+        const genConfig = {
+          temperature: 0.2,
+          responseMimeType: 'application/json'
+        };
+        if (is25 && !shortName.includes('pro')) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        } else if (is3 && !shortName.includes('pro')) {
+          genConfig.thinkingConfig = { thinkingLevel: 'minimal' };
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+
+        try {
+          const response = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts }],
+              generationConfig: genConfig
+            })
+          }, 22000);
+
+          const data = await response.json();
+          if (!response.ok) {
+            const msg = data.error?.message || `HTTP ${response.status}`;
+            lastErr = new Error(`${shortName}: ${msg}`);
+            const shortReason = response.status === 429 ? 'ліміт безкоштовного тарифу (429)' : `помилка ${response.status}`;
+            skipReasons.push(`${shortName}: ${shortReason}`);
+            continue;
+          }
+
+          const candidateParts = data.candidates?.[0]?.content?.parts || [];
+          const rawText = candidateParts.map(p => p.text || '').join('').trim();
+          if (!rawText) {
+            lastErr = new Error(`${shortName}: порожня відповідь`);
+            continue;
+          }
+
+          const parsed = extractJsonFromText(rawText);
+          document.getElementById('activeModelLabel').textContent = shortName;
+          if (diagEl && skipReasons.length > 0) {
+            diagEl.style.display = 'block';
+            diagEl.innerHTML = `<span style="color:var(--warn);">Резерв:</span> ${escapeHtml(skipReasons.slice(0, 2).join(' | '))}`;
+          }
+          return parsed;
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            lastErr = new Error(`${shortName}: таймаут 22с`);
+          } else {
+            lastErr = err;
+          }
+        }
+      }
+
+      throw lastErr || new Error('Усі доступні моделі не відповіли. Зачекайте 1 хвилину (ліміт безкоштовного API) і повторіть.');
+    }
+
+    // --- SCANNER LOGIC ---
+    async function handleScanFileSelect(file) {
+      if (!file) return;
+      try {
+        const processed = await processImageFile(file, 1280, 0.85);
+        state.scanImageHigh = processed.high;
+        state.scanImageThumb = processed.thumb;
+        state.lastScanResult = null;
+
+        document.getElementById('scanPreviewBox').innerHTML = `<img src="${processed.thumb}" alt="Фото вітрини" />`;
+        document.getElementById('scanResultsArea').style.display = 'none';
+        document.getElementById('scanError').style.display = 'none';
+      } catch (err) {
+        showToast('Не вдалося обробити фото');
+      }
+    }
+
+    document.getElementById('scanCameraInput').addEventListener('change', (e) => handleScanFileSelect(e.target.files[0]));
+    document.getElementById('scanGalleryInput').addEventListener('change', (e) => handleScanFileSelect(e.target.files[0]));
+
+    async function analyzeShelf() {
+      if (!state.scanImageHigh) {
+        showToast('Спочатку зробіть або виберіть фото');
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBtn');
+      const errBox = document.getElementById('scanError');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Готую запит...';
+      errBox.style.display = 'none';
+
+      const sysPrompt = `Ти — експерт з реселінгу товарів із секонд-хенду та стоків на eBay (США/Європа) та OLX (Україна).
+Уважно оглянь КОЖЕН окремий предмет у кадрі (сумки, взуття, одяг, техніку, аксесуари, декор, іграшки) та оціни їх реальну ринкову ціну продажу на OLX.ua (в грн) та eBay (в USD).
+Відповідай СТРОГО у JSON.`;
+
+      const userPrompt = `Оглянь кожен предмет на фото. Поріг відбору: від $${state.threshold} USD на eBay.
+1. У масив "items" додай усі предмети з фото, які орієнтовно коштують $${state.threshold} USD або дорожче на eBay (включно з тими, що на межі порогу, якщо є бренд, натуральна шкіра, вінтаж або бірка).
+2. У масив "suspects" додай речі з фото, де видно бірку, логотип або цікавий дизайн, але текст погано читається — їх варто сфотографувати ближче.
+
+Формат JSON:
+{
+  "items": [
+    {
+      "name": "Назва товару, бренд, модель, матеріал (українською)",
+      "ebay_usd": "$XX - $YY",
+      "olx_uah": "XXXX - YYYY грн",
+      "confidence": "висока | середня",
+      "check_notes": "Що перевірити вживу: бірки, серійник, підошва, шви, ознаки оригіналу"
+    }
+  ],
+  "suspects": [
+    {
+      "name": "Короткий опис речі на фото",
+      "reason": "Чому варто сфотографувати бірку/деталі ближче"
+    }
+  ]
+}`;
+
+      try {
+        const result = await callGeminiWithFallback(
+          [
+            { text: userPrompt },
+            { inlineData: { mimeType: 'image/jpeg', data: state.scanImageHigh } }
+          ],
+          sysPrompt,
+          (modelShort) => {
+            btn.innerHTML = `<span class="spinner"></span> Сканую (${modelShort})...`;
+          }
+        );
+
+        state.lastScanResult = result;
+        renderScanResults(result);
+      } catch (err) {
+        errBox.textContent = 'Помилка: ' + err.message;
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Оцінити вітрину`;
+      }
+    }
+
+    function renderScanResults(result) {
+      const items = Array.isArray(result.items) ? result.items : [];
+      const suspects = Array.isArray(result.suspects) ? result.suspects : [];
+
+      document.getElementById('resultsTitle').textContent = `Знайдено від $${state.threshold} (${items.length})`;
+      const saveBtn = document.getElementById('saveScanBtn');
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Зберегти скан у пам'ять";
+
+      const listEl = document.getElementById('scanItemsList');
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="card" style="color:var(--text-muted); font-size:14px;">Товарів дорожче $${state.threshold} точно не виявлено. Спробуйте знизити поріг ціни або сфотографувати ближче.</div>`;
+      } else {
+        listEl.innerHTML = items.map((item, idx) => `
+          <div class="item-card">
+            <div class="item-top">
+              <span class="item-num">${idx + 1}</span>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <span class="badge ${item.confidence === 'висока' ? 'high' : ''}">${escapeHtml(item.confidence || 'оцінка')}</span>
+            </div>
+            <div class="price-grid">
+              <div class="price-box">
+                <div class="price-label ebay">EBAY (USD)</div>
+                <div class="price-val">${escapeHtml(item.ebay_usd)}</div>
+              </div>
+              <div class="price-box">
+                <div class="price-label olx">OLX (UAH)</div>
+                <div class="price-val">${escapeHtml(item.olx_uah)}</div>
+              </div>
+            </div>
+            <div class="check-note"><strong>Перевірити:</strong> ${escapeHtml(item.check_notes)}</div>
+          </div>
+        `).join('');
+      }
+
+      const suspSec = document.getElementById('scanSuspectsSection');
+      const suspList = document.getElementById('scanSuspectsList');
+      if (suspects.length > 0) {
+        suspSec.style.display = 'block';
+        suspList.innerHTML = suspects.map(s => `
+          <div class="suspect-card">
+            <div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(s.name)}</div>
+            <div style="font-size:13px; color:var(--text-muted);">${escapeHtml(s.reason)}</div>
+          </div>
+        `).join('');
+      } else {
+        suspSec.style.display = 'none';
+      }
+
+      document.getElementById('scanResultsArea').style.display = 'block';
+    }
+
+    async function saveCurrentScan() {
+      if (!state.lastScanResult) {
+        showToast('Немає результату сканування');
+        return;
+      }
+      try {
+        const record = {
+          id: 'scan_' + Date.now(),
+          type: 'scan',
+          createdAt: Date.now(),
+          threshold: state.threshold,
+          thumb: state.scanImageThumb || '',
+          data: state.lastScanResult
+        };
+        await dbPut(record);
+        const btn = document.getElementById('saveScanBtn');
+        btn.disabled = true;
+        btn.textContent = 'Збережено ✓';
+        showToast('Скан збережено у пам’ять телефону');
+      } catch (err) {
+        showToast('Помилка збереження: ' + (err.message || 'спробуйте ще'));
+      }
+    }
+
+    // --- LISTING GENERATOR LOGIC ---
+    function setPlatform(plat) {
+      state.platform = plat;
+      document.getElementById('platOlxBtn').classList.toggle('active', plat === 'olx');
+      document.getElementById('platEbayBtn').classList.toggle('active', plat === 'ebay');
+    }
+
+    async function handleListingFiles(fileList) {
+      const files = Array.from(fileList || []);
+      for (const file of files) {
+        if (state.listingPhotos.length >= 5) {
+          showToast('Максимум 5 фото');
+          break;
+        }
+        const processed = await processImageFile(file, 1280, 0.85);
+        state.listingPhotos.push(processed);
+      }
+      renderListingStrip();
+    }
+
+    document.getElementById('listCameraInput').addEventListener('change', (e) => handleListingFiles(e.target.files));
+    document.getElementById('listGalleryInput').addEventListener('change', (e) => handleListingFiles(e.target.files));
+
+    function renderListingStrip() {
+      const strip = document.getElementById('listingPhotoStrip');
+      if (state.listingPhotos.length === 0) {
+        strip.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:6px 0;">Фото ще не додані</div>';
+        return;
+      }
+      strip.innerHTML = state.listingPhotos.map((p, idx) => `
+        <div class="thumb-wrap">
+          <img src="${p.thumb}" alt="Фото ${idx + 1}" />
+          <button class="thumb-del" onclick="removeListingPhoto(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeListingPhoto(idx) {
+      state.listingPhotos.splice(idx, 1);
+      renderListingStrip();
+    }
+
+    async function generateListing() {
+      if (state.listingPhotos.length === 0) {
+        showToast('Додайте хоча б 1 фото товару або бірки');
+        return;
+      }
+
+      const btn = document.getElementById('genListingBtn');
+      const errBox = document.getElementById('listingError');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Генерую оголошення...';
+      errBox.style.display = 'none';
+
+      const isOlx = state.platform === 'olx';
+      const notes = document.getElementById('listingNotes').value.trim();
+
+      const sysPrompt = `Ти — професійний копірайтер та оцінювач для реселерів на ${isOlx ? 'OLX Україна' : 'eBay'}.
+Пиши виключно ${isOlx ? 'українською мовою, ціну вказуй у гривнях (грн)' : 'англійською мовою (US/International eBay SEO style), ціну вказуй у доларах США ($)'}.
+Не вигадуй характеристик, яких немає на фото або в нотатках користувача. Повертай результат СТРОГО у JSON.`;
+
+      const userPrompt = `Проаналізуй ці фото купленого товару (включно з бірками, артикулами та станом).
+${notes ? `Додаткові нотатки від продавця: "${notes}".` : ''}
+
+Створи готове оголошення для ${isOlx ? 'OLX (українською мовою)' : 'eBay (англійською мовою)'}:
+- title: продаючий SEO-заголовок (до 70 символів для OLX, до 80 символів для eBay) з брендом, моделлю, розміром/артикулом.
+- price: оптимальна ціна продажу (${isOlx ? 'число + грн, напр. 2400 грн' : '$ + число, напр. $65'}).
+- description: структурований, чесний, переконливий опис товару (стан, заміри/розмір, особливості, матеріали, інформація з бірок).
+
+Формат JSON:
+{
+  "title": "...",
+  "price": "...",
+  "description": "..."
+}`;
+
+      try {
+        const parts = [{ text: userPrompt }];
+        state.listingPhotos.forEach(p => {
+          parts.push({ inlineData: { mimeType: 'image/jpeg', data: p.high } });
+        });
+
+        const result = await callGeminiWithFallback(
+          parts,
+          sysPrompt,
+          (modelShort) => {
+            btn.innerHTML = `<span class="spinner"></span> Генерую (${modelShort})...`;
+          }
+        );
+
+        state.lastListingResult = {
+          platform: state.platform,
+          ...result
+        };
+
+        document.getElementById('outTitle').textContent = result.title || '';
+        document.getElementById('outPrice').textContent = result.price || '';
+        document.getElementById('outDesc').textContent = result.description || '';
+        document.getElementById('listingResultArea').style.display = 'block';
+      } catch (err) {
+        errBox.textContent = 'Помилка: ' + err.message;
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Створити опис для продажу';
+      }
+    }
+
+    function copyTextField(elementId, toastMsg) {
+      const text = document.getElementById(elementId).textContent;
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(toastMsg);
+      }
+    }
+
+    async function saveCurrentListing() {
+      if (!state.lastListingResult) return;
+      try {
+        const record = {
+          id: 'list_' + Date.now(),
+          type: 'listing',
+          createdAt: Date.now(),
+          thumb: state.listingPhotos[0]?.thumb || '',
+          data: state.lastListingResult
+        };
+        await dbPut(record);
+        showToast('Оголошення збережено');
+      } catch (err) {
+        showToast('Помилка збереження: ' + (err.message || 'спробуйте ще'));
+      }
+    }
+
+    // --- SAVED RECORDS UI ---
+    async function renderSavedList() {
+      const container = document.getElementById('savedListContainer');
+      const items = await dbGetAll();
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted); padding:28px 16px;">Поки що немає збережених сканів чи оголошень.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(rec => {
+        const dateStr = new Date(rec.createdAt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        if (rec.type === 'scan') {
+          const count = rec.data.items?.length || 0;
+          const firstTitle = rec.data.items?.[0]?.name || `Скан вітрини (від $${rec.threshold})`;
+          return `
+            <div class="saved-card">
+              <img class="saved-thumb" src="${rec.thumb}" onclick="openSavedModal('${rec.id}')" />
+              <div class="saved-info" onclick="openSavedModal('${rec.id}')">
+                <div class="saved-title">${escapeHtml(firstTitle)}</div>
+                <div class="saved-meta">Скан • Знайдено: ${count} • ${dateStr}</div>
+              </div>
+              <button class="btn-danger" onclick="deleteSaved('${rec.id}')">✕</button>
+            </div>
+          `;
+        } else {
+          const platLabel = rec.data.platform === 'ebay' ? 'eBay' : 'OLX';
+          return `
+            <div class="saved-card">
+              <img class="saved-thumb" src="${rec.thumb}" onclick="openSavedModal('${rec.id}')" />
+              <div class="saved-info" onclick="openSavedModal('${rec.id}')">
+                <div class="saved-title">${escapeHtml(rec.data.title)}</div>
+                <div class="saved-meta">${platLabel} • ${escapeHtml(rec.data.price)} • ${dateStr}</div>
+              </div>
+              <button class="btn-danger" onclick="deleteSaved('${rec.id}')">✕</button>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    async function openSavedModal(id) {
+      const all = await dbGetAll();
+      const rec = all.find(r => r.id === id);
+      if (!rec) return;
+
+      const body = document.getElementById('modalBody');
+      if (rec.type === 'scan') {
+        document.getElementById('modalTitle').textContent = `Скан вітрини (від $${rec.threshold})`;
+        const itemsHtml = (rec.data.items || []).map((item, idx) => `
+          <div class="item-card">
+            <div class="item-top">
+              <span class="item-num">${idx + 1}</span>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="price-grid">
+              <div class="price-box">
+                <div class="price-label ebay">EBAY (USD)</div>
+                <div class="price-val">${escapeHtml(item.ebay_usd)}</div>
+              </div>
+              <div class="price-box">
+                <div class="price-label olx">OLX (UAH)</div>
+                <div class="price-val">${escapeHtml(item.olx_uah)}</div>
+              </div>
+            </div>
+            <div class="check-note">${escapeHtml(item.check_notes)}</div>
+          </div>
+        `).join('');
+        body.innerHTML = `<img src="${rec.thumb}" style="width:100%; max-height:240px; object-fit:contain; border-radius:12px; margin-bottom:12px; background:#13161c;" />` + (itemsHtml || '<p>Нічого не знайдено</p>');
+      } else {
+        document.getElementById('modalTitle').textContent = `Оголошення (${rec.data.platform.toUpperCase()})`;
+        body.innerHTML = `
+          ${rec.thumb ? `<img src="${rec.thumb}" style="width:100%; max-height:200px; object-fit:contain; border-radius:12px; margin-bottom:12px; background:#13161c;" />` : ''}
+          <div class="copy-field" onclick="copyTextField('mTitle', 'Заголовок скопійовано')">
+            <div class="copy-header"><span>Заголовок</span><span>Копіювати</span></div>
+            <div class="copy-content" id="mTitle">${escapeHtml(rec.data.title)}</div>
+          </div>
+          <div class="copy-field" onclick="copyTextField('mPrice', 'Ціну скопійовано')">
+            <div class="copy-header"><span>Ціна</span><span>Копіювати</span></div>
+            <div class="copy-content" id="mPrice" style="font-weight:800;">${escapeHtml(rec.data.price)}</div>
+          </div>
+          <div class="copy-field" onclick="copyTextField('mDesc', 'Опис скопійовано')">
+            <div class="copy-header"><span>Опис</span><span>Копіювати</span></div>
+            <div class="copy-content" id="mDesc">${escapeHtml(rec.data.description)}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    async function deleteSaved(id) {
+      await dbDelete(id);
+      renderSavedList();
+      showToast('Видалено');
+    }
+
+    async function clearAllSaved() {
+      if (!confirm('Видалити всі збережені скани та оголошення?')) return;
+      await dbClear();
+      renderSavedList();
+      showToast('Пам’ять очищено');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- INIT ---
+    if (state.models && state.models.length > 0) {
+      state.models = rankModels(state.models.map(m => ({
+        name: m,
+        supportedGenerationMethods: ['generateContent']
+      })));
+      localStorage.setItem(LS_MODELS, JSON.stringify(state.models));
+    }
+    document.getElementById('apiKeyInput').value = state.apiKey;
+    document.getElementById('thresholdInput').value = state.threshold;
+    renderListingStrip();
+    updateHeaderStatus();
+  </script>
+</body>
+</html>
